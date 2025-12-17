@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="auto">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,97 +16,167 @@
     <!-- Google Fonts (Poppins) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <!-- External CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}
+    {% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100" data-bs-theme="auto">
 
-    <!-- Navbar -->
-    <nav class="navbar fixed-top navbar-expand-lg" id="navbar">
-        <div class="container-sm">
-            <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'feed' %}">
-                <img src="{% static 'images/Petesgram.jpg' %}" alt="PetesGram Logo" width="40" height="40" class="me-2">
-                <span class="fs-4">PetesGram</span>
-            </a>
+<body class="" data-bs-theme="auto">
 
-            <div class="d-flex align-items-center">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'profile' user.username %}">
-                        <img src="{{ user.profile.profile_picture.url }}" class="profile-pic me-1">
+    <div class="app-wrapper">
+        <!-- 1. LEFT SIDEBAR (Desktop) -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <!-- Text Logo (Wide Sidebar) -->
+                <a href="{% url 'feed' %}" class="sidebar-logo text-decoration-none">
+                    <span style="font-family: 'Billabong', cursive; font-size: 29px;">PetesGram</span>
+                </a>
+                <!-- Icon Logo (Narrow Sidebar) -->
+                <a href="{% url 'feed' %}" class="sidebar-logo-icon text-decoration-none">
+                    <i class="fab fa-instagram"></i>
+                </a>
+
+                <!-- Navigation Links -->
+                <nav class="nav-list mt-2">
+                    <a href="{% url 'feed' %}" class="nav-item text-decoration-none">
+                        <div class="nav-icon"><i class="fas fa-home"></i></div>
+                        <span class="nav-label">Home</span>
                     </a>
-                    <!-- In your template -->
-                    <form action="{% url 'logout' %}" method="post" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit"
-                                class="btn logout-btn nav-link position-relative transition-all">
-                            <span>Logout</span>
-                            <i class="bi bi-box-arrow-right ms-2"></i>
-                        </button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn btn-primary btn-sm me-2">Login</a>
-                    <a href="{% url 'register' %}" class="btn btn-success btn-sm">Sign Up</a>
-                {% endif %}
+                    <a href="#" class="nav-item text-decoration-none">
+                        <div class="nav-icon"><i class="fas fa-search"></i></div>
+                        <span class="nav-label">Search</span>
+                    </a>
+                    <a href="#" class="nav-item text-decoration-none">
+                        <div class="nav-icon"><i class="far fa-compass"></i></div>
+                        <span class="nav-label">Explore</span>
+                    </a>
+                    <a href="#" class="nav-item text-decoration-none">
+                        <div class="nav-icon"><i class="far fa-comments"></i></div>
+                        <span class="nav-label">Messages</span>
+                    </a>
+                    <a href="#" class="nav-item text-decoration-none">
+                        <div class="nav-icon"><i class="far fa-heart"></i></div>
+                        <span class="nav-label">Notifications</span>
+                    </a>
+                    <a href="{% url 'upload' %}" class="nav-item text-decoration-none">
+                        <div class="nav-icon"><i class="far fa-plus-square"></i></div>
+                        <span class="nav-label">Create</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'profile' user.username %}" class="nav-item text-decoration-none">
+                        <div class="nav-icon">
+                            <img src="{{ user.profile.profile_picture.url }}" class="nav-profile-pic" alt="Profile">
+                        </div>
+                        <span class="nav-label">Profile</span>
+                    </a>
+                    {% endif %}
+                </nav>
             </div>
-        </div>
-    </nav>
 
-    <!-- Main Content -->
-    <div class="container mt-4 flex-grow-1">
-        {% block content %}
-        {% endblock %}
+            <div class="sidebar-bottom pb-3">
+                <!-- More / Settings -->
+                <div class="dropdown dropup">
+                    <a href="#" class="nav-item text-decoration-none" data-bs-toggle="dropdown">
+                        <div class="nav-icon"><i class="fas fa-bars"></i></div>
+                        <span class="nav-label">More</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" id="themeToggle"><i class="fas fa-moon me-2"></i>Switch
+                                Appearance</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        {% if user.is_authenticated %}
+                        <li>
+                            <form action="{% url 'logout' %}" method="post" class="d-inline w-100">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item">Log out</button>
+                            </form>
+                        </li>
+                        {% else %}
+                        <li><a class="dropdown-item" href="{% url 'login' %}">Log in</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 2. MOBILE TOP BAR -->
+        <header class="mobile-top-bar">
+            <a href="{% url 'feed' %}" class="text-decoration-none">
+                <span
+                    style="font-family: 'Billabong', cursive; font-size: 24px; color: var(--ig-primary-text);">PetesGram</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="#"><i class="far fa-heart fs-4"></i></a>
+                <a href="#"><i class="far fa-comments fs-4"></i></a>
+            </div>
+        </header>
+
+        <!-- 3. MAIN CONTENT AREA -->
+        <main class="main-content">
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        <!-- 4. MOBILE BOTTOM NAV -->
+        <nav class="mobile-bottom-nav">
+            <a href="{% url 'feed' %}" class="nav-icon text-dark"><i class="fas fa-home"></i></a>
+            <a href="#" class="nav-icon text-dark"><i class="far fa-compass"></i></a>
+            <a href="{% url 'upload' %}" class="nav-icon text-dark"><i class="far fa-plus-square"></i></a>
+            <a href="#" class="nav-icon text-dark"><i class="far fa-comments"></i></a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile' user.username %}">
+                <img src="{{ user.profile.profile_picture.url }}" class="nav-profile-pic" alt="Profile"
+                    style="width: 24px; height: 24px;">
+            </a>
+            {% else %}
+            <a href="{% url 'login' %}" class="nav-icon text-dark"><i class="far fa-user-circle"></i></a>
+            {% endif %}
+        </nav>
+
     </div>
-
-    <!-- Theme Toggle Button (Optional, for manual override) -->
-    <button id="themeToggle" class="btn btn-sm btn-outline-secondary position-fixed bottom-0 end-0 m-3" style="z-index: 1050;">
-        <i class="fas fa-sun" id="sunIcon"></i>
-        <i class="fas fa-moon" id="moonIcon" style="display: none;"></i>
-    </button>
 
     <!-- Bootstrap JS and Custom JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Detect system theme preference and apply
-        function updateTheme() {
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.setAttribute('data-bs-theme', prefersDark ? 'dark' : 'light');
-            updateToggleIcons(prefersDark);
+        // Use local storage for theme persistence
+        function getTheme() {
+            return localStorage.getItem('theme') || 'auto';
         }
 
-        // Update theme toggle button icons
-        function updateToggleIcons(isDark) {
-            const sunIcon = document.getElementById('sunIcon');
-            const moonIcon = document.getElementById('moonIcon');
-            if (isDark) {
-                sunIcon.style.display = 'none';
-                moonIcon.style.display = 'inline';
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        // Initialize theme
+        const savedTheme = getTheme();
+        if (savedTheme === 'auto') {
+            if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.setAttribute('data-bs-theme', 'dark');
             } else {
-                sunIcon.style.display = 'inline';
-                moonIcon.style.display = 'none';
+                document.documentElement.setAttribute('data-bs-theme', 'light');
             }
+        } else {
+            setTheme(savedTheme);
         }
 
-        // Toggle theme manually
-        document.getElementById('themeToggle').addEventListener('click', () => {
-            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-bs-theme', newTheme);
-            updateToggleIcons(newTheme === 'dark');
+        // Toggle Theme Handler
+        document.getElementById('themeToggle')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            const current = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
         });
-
-        // Initial theme setup
-        updateTheme();
-
-        // Listen for system theme changes
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateTheme);
-
-        function toggleMute(button) {
-            const video = button.parentElement.querySelector('video');
-            video.muted = !video.muted;
-            button.innerHTML = video.muted ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
-        }
     </script>
+
+    {% block extra_js %}
+    {% endblock %}
 </body>
+
 </html>

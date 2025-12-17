@@ -1,44 +1,95 @@
 {% extends "posts/base.html" %}
 
 {% block content %}
-<div class="container mt-5">
-    <div class="card shadow-lg p-4 rounded-lg">
-        <h2 class="text-center mb-4">Edit Profile</h2>
-        <form method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-            
-            <div class="row">
-                <div class="col-md-4 text-center">
-                    <!-- Profile Picture -->
-                   
-                    <label class="btn btn-outline-primary btn-sm">
-                        Change Picture
-                        <input type="file" name="profile_picture" hidden>
-                    </label>
+<div class="ig-settings-container">
+    <div class="ig-settings-wrapper">
+        <!-- Sidebar -->
+        <div class="ig-settings-sidebar">
+            <a href="{% url 'edit_profile' %}" class="active">Edit Profile</a>
+            <a href="{% url 'password_change' %}">Change Password</a>
+            <a href="#">Apps and Websites</a>
+            <a href="#">Email and SMS</a>
+            <a href="#">Push Notifications</a>
+            <a href="#">Manage Contacts</a>
+        </div>
+
+        <!-- Content -->
+        <div class="ig-settings-content">
+            <form method="POST" enctype="multipart/form-data" class="ig-edit-form">
+                {% csrf_token %}
+
+                <!-- Header: Pic + Username -->
+                <div class="ig-edit-header">
+                    <div class="ig-edit-pic-wrapper">
+                        <img src="{{ user.profile.profile_picture.url }}" class="ig-edit-pic" alt="Profile">
+                    </div>
+                    <div class="ig-edit-user-info">
+                        <h2>{{ user.username }}</h2>
+                        <label class="ig-edit-change-photo">
+                            Change Profile Photo
+                            <input type="file" name="profile_picture" hidden>
+                        </label>
+                    </div>
                 </div>
 
-                <div class="col-md-8">
-                    <div class="form-group mb-3">
-                        <label class="fw-bold">Username</label>
+                <!-- Fields -->
+                <div class="ig-form-row">
+                    <label class="ig-form-label">Username</label>
+                    <div class="ig-form-field">
                         {{ user_form.username }}
+                        <div class="ig-form-info"></div>
                     </div>
-                    
-                    <div class="form-group mb-3">
-                        <label class="fw-bold">Email</label>
-                        {{ user_form.email }}
-                    </div>
-                    
-                    <div class="form-group mb-3">
-                        <label class="fw-bold">Bio</label>
-                        {{ profile_form.bio }}
-                    </div>
-                    
-
-
-                    <button type="submit" class="btn btn-primary w-100 mt-3">Save Changes</button>
                 </div>
-            </div>
-        </form>
+
+                <div class="ig-form-row">
+                    <label class="ig-form-label">Email</label>
+                    <div class="ig-form-field">
+                        {{ user_form.email }}
+                        <div class="ig-form-info"></div>
+                    </div>
+                </div>
+
+                <div class="ig-form-row">
+                    <label class="ig-form-label">Bio</label>
+                    <div class="ig-form-field">
+                        {{ profile_form.bio }}
+                        <div class="ig-form-info">
+                            {{ profile_form.bio.help_text }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="ig-form-row">
+                    <label class="ig-form-label"></label>
+                    <div class="ig-form-field">
+                        <button type="submit" class="ig-auth-btn"
+                            style="width: auto; padding: 5px 20px;">Submit</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const fileInput = document.querySelector('input[name="profile_picture"]');
+        const profileImg = document.querySelector('.ig-edit-pic');
+
+        if (fileInput && profileImg) {
+            fileInput.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        profileImg.src = e.target.result;
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
 {% endblock %}

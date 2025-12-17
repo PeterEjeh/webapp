@@ -1,159 +1,62 @@
 {% extends "posts/base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-center align-items-center vh-100" style="background-color: var(--bg-color);">
-    <div class="card p-4 shadow-lg" style="width: 400px; border-radius: 12px; background-color: var(--card-bg);">
-        <h3 class="text-center mb-3 fw-bold text-dark">Welcome Back</h3>
+<div class="ig-auth-container">
+    <div class="ig-auth-card">
+        <!-- Logo -->
+        <a href="{% url 'feed' %}" class="ig-auth-logo">PetesGram</a>
 
-        <!-- Display error messages (like incorrect password) -->
+        <!-- Display error messages -->
         {% if form.non_field_errors %}
-            <div class="alert alert-danger text-center py-2" style="background-color: #dc3545; color: var(--bg-color);">
-                {% for error in form.non_field_errors %}
-                    {{ error }}
-                {% endfor %}
-            </div>
+        <div class="alert alert-danger w-100 text-center" style="font-size: 12px; padding: 10px; margin-bottom: 10px;">
+            {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+            {% endfor %}
+        </div>
         {% endif %}
 
-        <form method="POST" class="d-grid gap-3">
+        <form method="POST" class="ig-auth-form">
             {% csrf_token %}
 
             {% for field in form %}
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-dark">{{ field.label }}</label>
-                    <div class="input-group">
-                        {{ field }}
-                        {% if field.name == "password" %}
-                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
-                                <i class="fa fa-eye"></i>
-                            </button>
-                        {% endif %}
-                    </div>
-
-                    {% if field.errors %}
-                        <div class="text-danger small">
-                            {% for error in field.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </div>
+            <div class="ig-auth-input-group">
+                {{ field }}
+            </div>
+            {% if field.errors %}
+            <div class="text-danger small" style="font-size: 11px; margin-top: 2px;">
+                {% for error in field.errors %}
+                {{ error }}
+                {% endfor %}
+            </div>
+            {% endif %}
             {% endfor %}
 
-            <button type="submit" class="btn btn-primary w-100">Login</button>
+            <button type="submit" class="ig-auth-btn">Log in</button>
         </form>
 
-        <!-- Forgot Password -->
-        <div class="text-center mt-3">
-            <a href="{% url 'password_reset' %}" class="text-muted small">Forgot Password?</a>
+        <div class="ig-auth-separator">
+            <div class="ig-auth-separator-line"></div>
+            <div class="ig-auth-separator-text">OR</div>
+            <div class="ig-auth-separator-line"></div>
         </div>
 
-        <!-- Sign Up Link -->
-        <div class="text-center mt-3">
-            <small>Don't have an account? <a href="{% url 'register' %}" class="text-primary">Sign Up</a></small>
-        </div>
+        <a href="{% url 'password_reset' %}"
+            style="font-size: 12px; color: var(--ig-link-hover); text-decoration: none;">Forgot password?</a>
+    </div>
+
+    <div class="ig-auth-switch">
+        Don't have an account? <a href="{% url 'register' %}">Sign up</a>
     </div>
 </div>
 
-<!-- Custom CSS -->
-<style>
-
-    form input, form select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-}
-
-form button {
-    background-color: #0095f6;
-    color: white;
-    padding: 10px;
-    border: none;
-    border-radius: 5px;
-    font-weight: bold;
-}
-
-form button:hover {
-    background-color: #0077c2;
-}
-
-    /* Ensure text visibility in dark mode */
-    .text-dark {
-        color: var(--text-color) !important;
-    }
-
-    .text-muted {
-        color: var(--text-muted) !important;
-    }
-
-    .text-primary {
-        color: var(--btn-primary) !important;
-    }
-
-    .text-danger {
-        color: #dc3545 !important;
-    }
-
-    .form-label, .fw-bold {
-        color: var(--text-color);
-    }
-
-    .btn-primary {
-        background-color: var(--btn-primary);
-        border-color: var(--btn-primary);
-        color: var(--bg-color);
-    }
-
-    .btn-primary:hover {
-        background-color: var(--btn-primary-dark, #0056b3);
-        border-color: var(--btn-primary-dark, #0056b3);
-        color: var(--bg-color);
-    }
-
-    .btn-outline-secondary {
-        color: var(--btn-outline);
-        border-color: var(--btn-outline);
-    }
-
-    .btn-outline-secondary:hover {
-        background-color: var(--btn-outline);
-        color: var(--bg-color);
-        border-color: var(--btn-outline);
-    }
-
-    .alert-danger {
-        background-color: #dc3545;
-        color: var(--bg-color);
-        border-color: #dc3545;
-    }
-
-    .input-group .form-control {
-        background-color: var(--card-bg);
-        color: var(--text-color);
-        border-color: var(--btn-outline);
-    }
-
-    /* Define additional variables if not in base.html */
-    :root {
-        --btn-primary-dark: #0056b3;
-    }
-
-    [data-bs-theme="dark"] {
-        --btn-primary-dark: #0069d9;
-    }
-</style>
-
-<!-- JavaScript to Toggle Password Visibility -->
 <script>
-    document.getElementById("togglePassword").addEventListener("click", function() {
-        const passwordField = document.querySelector("input[name='password']");
-        if (passwordField.type === "password") {
-            passwordField.type = "text";
-            this.innerHTML = '<i class="fa fa-eye-slash"></i>';
-        } else {
-            passwordField.type = "password";
-            this.innerHTML = '<i class="fa fa-eye"></i>';
-        }
+    document.addEventListener('DOMContentLoaded', function () {
+        const inputs = document.querySelectorAll('.ig-auth-form input');
+        inputs.forEach(input => {
+            input.classList.add('ig-auth-input');
+            if (input.name === 'username') input.placeholder = 'Phone number, username, or email';
+            if (input.name === 'password') input.placeholder = 'Password';
+        });
     });
 </script>
 

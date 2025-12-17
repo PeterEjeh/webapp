@@ -1,0 +1,301 @@
+/* Instagram Profile Styles */
+
+.profile-page-container {
+    padding: 30px 20px 0;
+    max-width: 935px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Profile Header */
+.profile-header {
+    margin-bottom: 44px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+@media (max-width: 735px) {
+    .profile-header {
+        display: block;
+        margin-bottom: 24px;
+    }
+}
+
+.profile-image-section {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 30px;
+    display: flex;
+    justify-content: center;
+}
+
+@media (max-width: 735px) {
+    .profile-image-section {
+        margin-right: 0;
+        margin-bottom: 24px;
+        justify-content: flex-start;
+        float: left;
+        width: 77px;
+        margin-right: 28px;
+    }
+}
+
+.profile-pic-large {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--ig-stroke);
+}
+
+@media (max-width: 735px) {
+    .profile-pic-large {
+        width: 77px;
+        height: 77px;
+    }
+}
+
+.profile-info-section {
+    flex-grow: 2;
+    flex-basis: 30px;
+    color: var(--ig-primary-text);
+}
+
+/* Header Top: Username + Buttons */
+.profile-header-top {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.profile-username {
+    font-size: 20px;
+    font-weight: 400;
+    margin-right: 20px;
+    color: var(--ig-primary-text);
+}
+
+.profile-action-btn {
+    background-color: var(--ig-secondary-button);
+    color: var(--ig-primary-text);
+    border: none;
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    line-height: 18px;
+}
+
+.profile-action-btn:hover {
+    background-color: #dbdbdb;
+    color: var(--ig-primary-text);
+}
+
+.profile-action-btn.primary {
+    background-color: var(--ig-primary-button);
+    color: #ffffff;
+}
+
+.profile-action-btn.primary:hover {
+    background-color: var(--ig-link-hover);
+    color: #ffffff;
+}
+
+.settings-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: var(--ig-primary-text);
+}
+
+/* Stats Row */
+.profile-stats {
+    display: flex;
+    margin-bottom: 20px;
+    list-style: none;
+    padding: 0;
+}
+
+.stat-item {
+    font-size: 16px;
+    margin-right: 40px;
+    color: var(--ig-primary-text);
+}
+
+.stat-value {
+    font-weight: 600;
+}
+
+@media (max-width: 735px) {
+    .profile-stats {
+        border-top: 1px solid var(--ig-stroke);
+        border-bottom: 1px solid var(--ig-stroke);
+        padding: 12px 0;
+        margin: 0;
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+        width: 100%;
+        clear: both;
+    }
+
+    .stat-item {
+        margin-right: 0;
+        display: flex;
+        flex-direction: column;
+        font-size: 14px;
+        color: var(--ig-secondary-text);
+    }
+
+    .stat-value {
+        color: var(--ig-primary-text);
+        display: block;
+    }
+}
+
+/* Bio Section */
+.profile-bio {
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--ig-primary-text);
+}
+
+.bio-name {
+    font-weight: 600;
+}
+
+@media (max-width: 735px) {
+    .profile-bio {
+        padding: 0 0 20px 0;
+        clear: both;
+    }
+}
+
+/* Tabs */
+.profile-tabs {
+    border-top: 1px solid var(--ig-elevated-separator);
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    margin-bottom: 10px;
+}
+
+.tab-item {
+    padding-top: 15px;
+    color: var(--ig-secondary-text);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid transparent;
+    margin-top: -1px;
+}
+
+.tab-item.active {
+    color: var(--ig-primary-text);
+    border-top: 1px solid var(--ig-primary-text);
+}
+
+.tab-item i {
+    font-size: 12px;
+    margin-right: 6px;
+}
+
+/* Tab Mobile */
+@media (max-width: 735px) {
+    .tab-item .tab-label {
+        display: none;
+    }
+
+    .tab-item i {
+        font-size: 24px;
+        margin: 0;
+    }
+
+    .profile-tabs {
+        justify-content: space-around;
+        gap: 0;
+    }
+}
+
+/* Post Grid */
+.profile-posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    /* Desktop gap */
+    padding-bottom: 40px;
+}
+
+@media (max-width: 735px) {
+    .profile-posts-grid {
+        gap: 3px;
+    }
+}
+
+.grid-item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    cursor: pointer;
+    background-color: var(--ig-secondary-bg);
+}
+
+.grid-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Hover Overlay */
+.grid-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+    color: #ffffff;
+    font-weight: 600;
+    gap: 30px;
+}
+
+.grid-item:hover .grid-overlay {
+    opacity: 1;
+}
+
+.overlay-stat {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.overlay-stat i {
+    font-size: 18px;
+}
+
+/* Type Icons (Video/Carousel) */
+.type-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: #ffffff;
+    font-size: 18px;
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}

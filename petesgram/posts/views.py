@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.http import JsonResponse, HttpResponse
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
-from .models import Share
+from .models import Share, Bookmark
 
 from .models import Post, Like, Comment
 from .forms import PostForm  
@@ -59,6 +59,21 @@ def add_comment(request, post_id):
         text = request.POST.get('comment_text')
         if text:
             Comment.objects.create(user=request.user, post=post, text=text)
+    return redirect('feed')
+
+@login_required
+def bookmark_post(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    bookmark, created = Bookmark.objects.get_or_create(user=request.user, post=post)
+    
+    if not created:  # If bookmark exists, remove it (toggle)
+        bookmark.delete()
+        bookmarked = False
+    else:
+        bookmarked = True
+    
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'bookmarked': bookmarked})
     return redirect('feed')
 
 

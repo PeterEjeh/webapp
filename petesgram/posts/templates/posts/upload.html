@@ -1,65 +1,83 @@
 {% extends 'posts/base.html' %}
+{% load static %}
 
 {% block content %}
-<div class="container d-flex justify-content-center align-items-center mt-5">
-    <div class="card post-card shadow-sm p-4" style="width: 450px;">
-        <h4 class="text-center mb-3">Create New Post</h4>
-
-        <form method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <!-- Image/Video Preview -->
-            <div id="preview-container" class="mb-3 text-center">
-                <img id="preview-image" src="" class="img-fluid d-none rounded" alt="Preview">
-                <video id="preview-video" class="img-fluid d-none rounded" controls></video>
+<div class="ig-feed-wrapper">
+    <div class="ig-feed-container">
+        <div class="ig-post"
+            style="background-color: var(--ig-primary-bg); border: 1px solid var(--ig-elevated-separator); border-radius: 8px; overflow: hidden;">
+            <div class="p-3 border-bottom" style="border-color: var(--ig-elevated-separator) !important;">
+                <h6 class="text-center m-0 fw-bold" style="color: var(--ig-primary-text);">Create new post</h6>
             </div>
 
-            <!-- File Input -->
-                <!-- File Input for Image -->
-                <div class="mb-3 text-center">
-                    <label for="image-input" class="form-label btn btn-outline-primary w-100">
-                        <i class="fas fa-upload"></i> Select Image
-                    </label>
-                    <input type="file" id="image-input" name="image" class="form-control d-none" accept="image/*">
+            <form method="POST" enctype="multipart/form-data" class="p-0">
+                {% csrf_token %}
+
+                <!-- Media Preview Area (Instagram style: large square area) -->
+                <div id="preview-container" class="d-flex justify-content-center align-items-center"
+                    style="min-height: 400px; background-color: var(--ig-secondary-bg); position: relative;">
+                    <div id="upload-prompt" class="text-center p-4">
+                        <i class="far fa-images fa-3x mb-3" style="color: var(--ig-primary-text);"></i>
+                        <h5 class="mb-3" style="color: var(--ig-primary-text);">Drag photos and videos here</h5>
+                        <label for="media-input" class="btn btn-primary btn-sm fw-bold">Select from computer</label>
+                        <!-- Combined Input for simplicity in UI, though backend might need separate. 
+                             Let's support the existing backend structure but style the triggers. -->
+                    </div>
+                    <img id="preview-image" src="" class="d-none w-100 h-100"
+                        style="object-fit: contain; max-height: 600px;" alt="Preview">
+                    <video id="preview-video" class="d-none w-100 h-100" style="object-fit: contain; max-height: 600px;"
+                        controls></video>
                 </div>
 
-                <!-- File Input for Video -->
-                <div class="mb-3 text-center">
-                    <label for="video-input" class="form-label btn btn-outline-primary w-100">
-                        <i class="fas fa-upload"></i> Select Video
-                    </label>
-                    <input type="file" id="video-input" name="video" class="form-control d-none" accept="video/*">
+                <!-- Hidden Inputs -->
+                <input type="file" id="image-input" name="image" class="d-none" accept="image/*">
+                <input type="file" id="video-input" name="video" class="d-none" accept="video/*">
+                <!-- Triggering these is tricky without JS changes. Let's add simple buttons below if 'drag/drop' isn't fully implemented JS wise. -->
+
+                <!-- If the user clicks "Select from computer", we can trigger one of them. 
+                     For now, let's keep the visible buttons but style them better below if preview is empty. -->
+
+                <div class="p-3 border-top"
+                    style="border-color: var(--ig-elevated-separator) !important; background-color: var(--ig-primary-bg);">
+                    <!-- File Selection Buttons (Fallbacks) -->
+                    <div class="d-flex justify-content-center gap-2 mb-3" id="file-buttons">
+                        <label for="image-input" class="btn btn-outline-primary btn-sm">Upload Image</label>
+                        <label for="video-input" class="btn btn-outline-primary btn-sm">Upload Video</label>
+                    </div>
+
+                    <!-- Caption -->
+                    <textarea id="caption" name="caption" class="form-control border-0 mb-3" rows="2"
+                        placeholder="Write a caption..."
+                        style="background: transparent; color: var(--ig-primary-text); resize: none;"></textarea>
+
+                    <!-- Share -->
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Share</button>
                 </div>
-
-            <!-- Caption Input -->
-            <div class="mb-3">
-                <textarea id="caption" name="caption" class="form-control" rows="3" placeholder="Write a caption..."></textarea>
-            </div>
-
-            <!-- Upload Button -->
-            <button type="submit" class="btn btn-primary w-100">
-                <i class="fas fa-paper-plane"></i> Upload
-            </button>
-        </form>
+            </form>
+        </div>
     </div>
 </div>
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/feed.css' %}">
+{% endblock %}
+
 <!-- JavaScript to preview image or video -->
 <script>
-   document.getElementById('image-input').addEventListener('change', function(event) {
-    const file = event.target.files[0];
-    const previewImage = document.getElementById('preview-image');
-    const previewVideo = document.getElementById('preview-video');
+    document.getElementById('image-input').addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        const previewImage = document.getElementById('preview-image');
+        const previewVideo = document.getElementById('preview-video');
 
-    if (file) {
-        const fileURL = URL.createObjectURL(file);
-        previewImage.src = fileURL;
-        previewImage.classList.remove('d-none');
-        previewVideo.classList.add('d-none');
-    }
-});
+        if (file) {
+            const fileURL = URL.createObjectURL(file);
+            previewImage.src = fileURL;
+            previewImage.classList.remove('d-none');
+            previewVideo.classList.add('d-none');
+        }
+    });
 
-    document.getElementById('video-input').addEventListener('change', function(event) {
+    document.getElementById('video-input').addEventListener('change', function (event) {
         const file = event.target.files[0];
         const previewImage = document.getElementById('preview-image');
         const previewVideo = document.getElementById('preview-video');
@@ -71,7 +89,7 @@
             previewImage.classList.add('d-none');
         }
     });
-    
+
 </script>
 
 {% endblock %}

@@ -2,409 +2,451 @@
 {% load static %}
 
 {% block extra_css %}
-<style>
-    /* Override base styles for Instagram feed page */
-    body {
-        padding-top: 0 !important;
-        background-color: #fafafa !important;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-    }
-    
-    [data-bs-theme="dark"] body {
-        background-color: #000000 !important;
-    }
-    
-    .container.mt-4 {
-        margin-top: 0 !important;
-        padding: 0 !important;
-        max-width: 100% !important;
-    }
-    
-    /* Hide theme toggle on feed page */
-    #themeToggle {
-        display: none;
-    }
-    
-    /* Hide default navbar on feed page */
-    #navbar {
-        display: none;
-    }
-    
-    /* Instagram-style top bar */
-    .instagram-navbar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 60px;
-        background-color: #ffffff;
-        border-bottom: 1px solid #dbdbdb;
-        z-index: 1000;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 20px;
-    }
-    
-    [data-bs-theme="dark"] .instagram-navbar {
-        background-color: #000000;
-        border-bottom-color: #262626;
-    }
-    
-    .instagram-logo {
-        font-size: 24px;
-        font-weight: 700;
-        color: #262626;
-        text-decoration: none;
-        font-family: 'Poppins', sans-serif;
-    }
-    
-    [data-bs-theme="dark"] .instagram-logo {
-        color: #ffffff;
-    }
-    
-    .instagram-nav-icons {
-        display: flex;
-        gap: 20px;
-        align-items: center;
-    }
-    
-    .instagram-nav-icons a,
-    .instagram-nav-icons button {
-        color: #262626;
-        font-size: 24px;
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        padding: 0;
-        transition: opacity 0.2s;
-    }
-    
-    [data-bs-theme="dark"] .instagram-nav-icons a,
-    [data-bs-theme="dark"] .instagram-nav-icons button {
-        color: #ffffff;
-    }
-    
-    .instagram-nav-icons a:hover,
-    .instagram-nav-icons button:hover {
-        opacity: 0.6;
-    }
-    
-    .nav-profile-pic {
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 1px solid #dbdbdb;
-    }
-    
-    .feed-content-wrapper {
-        margin-top: 60px;
-        min-height: calc(100vh - 60px);
-    }
-</style>
 <link rel="stylesheet" href="{% static 'css/feed.css' %}">
 {% endblock %}
 
 {% block content %}
-<!-- Instagram-style Navbar -->
-<nav class="instagram-navbar">
-    <a href="{% url 'feed' %}" class="instagram-logo">PetesGram</a>
-    <div class="instagram-nav-icons">
-        <a href="{% url 'feed' %}" title="Home">
-            <i class="fas fa-home"></i>
-        </a>
-        <a href="{% url 'upload' %}" title="Create">
-            <i class="far fa-plus-square"></i>
-        </a>
-        <a href="#" title="Explore">
-            <i class="far fa-compass"></i>
-        </a>
-        <a href="#" title="Activity">
-            <i class="far fa-heart"></i>
-        </a>
-        {% if user.is_authenticated %}
-        <a href="{% url 'profile' user.username %}" title="Profile">
-            <img src="{{ user.profile.profile_picture.url }}" class="nav-profile-pic" alt="Profile">
-        </a>
-        {% endif %}
-    </div>
-</nav>
-
 <!-- Feed Content -->
-<div class="feed-content-wrapper">
-    <div class="feed-container">
+<div class="ig-feed-wrapper">
+    <!-- Stories Rail (Placeholder) -->
+    <div class="stories-container mb-4 d-none d-md-block" style="width: 470px;">
+        <!-- Stories content would go here -->
+    </div>
+
+    <div class="ig-feed-container">
         {% for post in posts %}
-        <article class="post-card">
-            <!-- Post Header with Media Preview -->
-            <div class="post-header">
-                <div class="header-left">
-                    <a href="{% url 'profile' post.user.username %}" class="user-info">
-                        <img src="{{ post.user.profile.profile_picture.url }}" class="profile-pic" alt="{{ post.user.username }}">
-                        <div class="user-details">
-                            <span class="username">{{ post.user.username }}</span>
-                            <span class="post-info">Original audio</span>
-                        </div>
-                    </a>
-                </div>
-                <div class="header-right">
-                    <!-- Media Preview Thumbnail -->
-                    <div class="media-preview">
+        <article class="ig-post">
+            <!-- Header -->
+            <header class="ig-header">
+                <a href="{% url 'profile' post.user.username %}" class="ig-profile-area">
+                    <div class="ig-avatar-container">
+                        <img src="{{ post.user.profile.profile_picture.url }}" class="ig-avatar"
+                            alt="{{ post.user.username }}">
+                    </div>
+                    <div class="ig-user-info">
+                        <span class="ig-username">{{ post.user.username }}</span>
                         {% if post.video %}
-                            <video class="preview-thumbnail" muted>
-                                <source src="{{ post.video.url }}" type="video/mp4">
-                            </video>
-                        {% elif post.image %}
-                            <img src="{{ post.image.url }}" class="preview-thumbnail" alt="Preview">
+                        <span class="ig-location">Original audio</span>
                         {% endif %}
                     </div>
-                    <button class="more-options-btn" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-ellipsis-h"></i>
-                    </button>
-                </div>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    {% if request.user == post.user %}
-                        <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i>Delete</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Edit</a></li>
-                    {% else %}
-                        <li>
-                            <form action="{% url 'follow_user' post.user.username %}" method="post" class="follow-form">
-                                {% csrf_token %}
-                                <button type="submit" class="dropdown-item">
-                                    {% if post.user in request.user.profile.following.all %}
-                                        <i class="fas fa-user-times me-2"></i>Unfollow
-                                    {% else %}
-                                        <i class="fas fa-user-plus me-2"></i>Follow
-                                    {% endif %}
-                                </button>
-                            </form>
-                        </li>
-                        <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-flag me-2"></i>Report</a></li>
-                    {% endif %}
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="#" onclick="copyPostLink('{{ post.pk }}')"><i class="fas fa-link me-2"></i>Copy link</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="fas fa-times me-2"></i>Cancel</a></li>
-                </ul>
-            </div>
+                </a>
+                <button class="ig-options-btn" data-post-id="{{ post.id }}">
+                    <i class="fas fa-ellipsis-h"></i>
+                </button>
+            </header>
 
-            <!-- Post Media -->
-            <div class="post-media">
+            <!-- Media -->
+            <div class="ig-media">
                 {% if post.video %}
-                    <video class="media-content" loop muted playsinline onclick="toggleVideoPlay(this)">
-                        <source src="{{ post.video.url }}" type="video/mp4">
-                    </video>
-                    <button class="mute-btn" onclick="toggleMute(event)">
-                        <i class="fas fa-volume-mute"></i>
-                    </button>
-                {% elif post.image %}
-                    <img src="{{ post.image.url }}" class="media-content" alt="Post" ondblclick="handleDoubleTap(this)">
-                {% endif %}
-                <div class="like-animation">
+                <video class="ig-media-element" loop muted playsinline onclick="toggleVideoPlay(this)">
+                    <source src="{{ post.video.url }}" type="video/mp4">
+                </video>
+                <div class="ig-like-animation">
                     <i class="fas fa-heart"></i>
                 </div>
+                {% elif post.image %}
+                <img src="{{ post.image.url }}" class="ig-media-element" alt="Post" ondblclick="handleDoubleTap(this)">
+                <div class="ig-like-animation">
+                    <i class="fas fa-heart"></i>
+                </div>
+                {% endif %}
             </div>
 
-            <!-- Post Actions -->
-            <div class="post-actions">
-                <div class="actions-left">
-                    <form action="{% url 'like_post' post.id %}" method="post" class="like-form" data-post-id="{{ post.id }}">
-                        {% csrf_token %}
-                        <button type="submit" class="action-btn like-btn {% if request.user in post.likes.all %}liked{% endif %}">
-                            <i class="{% if request.user in post.likes.all %}fas{% else %}far{% endif %} fa-heart"></i>
+            <!-- Footer -->
+            <div class="ig-footer">
+                <div class="ig-actions">
+                    <div class="ig-actions-left">
+                        <form action="{% url 'like_post' post.id %}" method="post" class="like-form"
+                            data-post-id="{{ post.id }}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="ig-action-btn {% if request.user in post.likes.all %}liked{% endif %}">
+                                <i
+                                    class="{% if request.user in post.likes.all %}fas{% else %}far{% endif %} fa-heart"></i>
+                            </button>
+                        </form>
+                        <button class="ig-action-btn" onclick="focusCommentInput(this)">
+                            <i class="far fa-comment"></i>
                         </button>
-                    </form>
-                    <button class="action-btn" data-bs-toggle="collapse" data-bs-target="#comments-{{ post.id }}">
-                        <i class="far fa-comment"></i>
-                    </button>
-                    <button class="action-btn" data-bs-toggle="dropdown">
-                        <i class="far fa-paper-plane"></i>
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#" onclick="copyPostLink('{{ post.pk }}')"><i class="fas fa-link me-2"></i>Copy Link</a></li>
-                        <li><a class="dropdown-item" href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri|urlencode }}" target="_blank"><i class="fab fa-twitter me-2"></i>Share on Twitter</a></li>
-                        <li><a class="dropdown-item" href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}" target="_blank"><i class="fab fa-facebook me-2"></i>Share on Facebook</a></li>
-                    </ul>
-                </div>
-                <div class="actions-right">
-                    <button class="action-btn bookmark-btn">
-                        <i class="far fa-bookmark"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Likes Count -->
-            <div class="likes-section">
-                <span class="likes-count">{{ post.likes_count }} like{% if post.likes_count != 1 %}s{% endif %}</span>
-            </div>
-
-            <!-- Caption -->
-            {% if post.caption %}
-            <div class="caption-section">
-                <a href="{% url 'profile' post.user.username %}" class="username">{{ post.user.username }}</a>
-                <span class="caption-text">{{ post.caption }}</span>
-            </div>
-            {% endif %}
-
-            <!-- View Comments -->
-            {% if post.comments.count > 0 %}
-            <button class="view-comments-btn" data-bs-toggle="collapse" data-bs-target="#comments-{{ post.id }}">
-                View all {{ post.comments.count }} comment{% if post.comments.count != 1 %}s{% endif %}
-            </button>
-            {% endif %}
-
-            <!-- Comments -->
-            <div class="collapse" id="comments-{{ post.id }}">
-                <div class="comments-section">
-                    {% for comment in post.comments.all|slice:":3" %}
-                    <div class="comment">
-                        <a href="{% url 'profile' comment.user.username %}" class="username">{{ comment.user.username }}</a>
-                        <span class="comment-text">{{ comment.text }}</span>
+                        <button class="ig-action-btn" onclick="sharePost('{{ post.id }}')">
+                            <i class="far fa-paper-plane"></i>
+                        </button>
                     </div>
-                    {% endfor %}
+                    <div class="ig-actions-right">
+                        <button
+                            class="ig-action-btn bookmark-btn {% if user.is_authenticated and user in post.bookmarks.all %}bookmarked{% endif %}"
+                            data-post-id="{{ post.id }}">
+                            <i
+                                class="{% if user.is_authenticated and user in post.bookmarks.all %}fas{% else %}far{% endif %} fa-bookmark"></i>
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Timestamp -->
-            <div class="post-time">
-                {{ post.created_at|timesince }} ago
-            </div>
+                <div class="ig-likes-count">
+                    {{ post.likes_count }} like{% if post.likes_count != 1 %}s{% endif %}
+                </div>
 
-            <!-- Add Comment -->
-            <div class="add-comment-section">
-                <form action="{% url 'add_comment' post.id %}" method="post" class="comment-form">
-                    {% csrf_token %}
-                    <button type="button" class="emoji-btn">
-                        <i class="far fa-smile"></i>
+                {% if post.caption %}
+                <div class="ig-caption">
+                    <a href="{% url 'profile' post.user.username %}" class="ig-caption-user">{{ post.user.username
+                        }}</a>
+                    {{ post.caption }}
+                </div>
+                {% endif %}
+
+                <!-- Show recent comments -->
+                {% for comment in post.comments.all|slice:":2" %}
+                <div class="ig-comment">
+                    <a href="{% url 'profile' comment.user.username %}" class="ig-comment-user">{{ comment.user.username
+                        }}</a>
+                    <span class="ig-comment-text">{{ comment.text }}</span>
+                </div>
+                {% endfor %}
+
+                {% if post.comments.count > 2 %}
+                <button class="ig-comments-link" onclick="viewAllComments('{{ post.id }}')">
+                    View all {{ post.comments.count }} comments
+                </button>
+                {% elif post.comments.count > 0 and post.comments.count <= 2 %} <button class="ig-comments-link"
+                    onclick="viewAllComments('{{ post.id }}')">
+                    View all {{ post.comments.count }} comment{{ post.comments.count|pluralize }}
                     </button>
-                    <input type="text" name="comment_text" class="comment-input" placeholder="Add a comment..." required>
-                    <button type="submit" class="post-comment-btn">Post</button>
-                </form>
+                    {% endif %}
+
+                    <div class="ig-timestamp">
+                        {{ post.created_at|timesince }} ago
+                    </div>
+
+                    <div class="ig-add-comment">
+                        <form action="{% url 'add_comment' post.id %}" method="post" class="ig-comment-form">
+                            {% csrf_token %}
+                            <button type="button" class="ig-emoji-btn" onclick="toggleEmojiPicker(this)">
+                                <i class="far fa-smile"></i>
+                            </button>
+                            <input type="text" name="comment_text" class="ig-comment-input"
+                                placeholder="Add a comment..." required>
+                            <button type="submit" class="ig-post-btn">Post</button>
+                        </form>
+                    </div>
             </div>
         </article>
-    {% empty %}
-        <div class="no-posts">
-            <i class="far fa-images"></i>
-            <p>No posts yet</p>
-            <p class="text-muted">Follow people to see their posts here</p>
+        {% empty %}
+        <div class="text-center py-5">
+            <i class="far fa-images fa-3x mb-3 text-muted"></i>
+            <p class="text-muted">No posts yet.</p>
         </div>
-    {% endfor %}
+        {% endfor %}
     </div>
 </div>
+
+<!-- Post Options Modal -->
+<div id="postOptionsModal" class="ig-modal">
+    <div class="ig-modal-content">
+        <button class="ig-modal-option ig-modal-option-danger" onclick="reportPost()">
+            <i class="fas fa-exclamation-circle"></i> Report
+        </button>
+        <button class="ig-modal-option" onclick="unfollowUser()">
+            <i class="fas fa-user-times"></i> Unfollow
+        </button>
+        <button class="ig-modal-option" onclick="copyPostLink()">
+            <i class="fas fa-link"></i> Copy Link
+        </button>
+        <button class="ig-modal-option" onclick="closeModal('postOptionsModal')">
+            Cancel
+        </button>
+    </div>
+</div>
+
+<!-- Emoji Picker Modal -->
+<div id="emojiModal" class="ig-modal ig-emoji-modal">
+    <div class="ig-modal-content ig-emoji-picker">
+        <div class="ig-emoji-grid" id="emojiGrid">
+            <!-- Emojis will be populated by JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- Comments Modal -->
+<div id="commentsModal" class="ig-modal ig-comments-modal">
+    <div class="ig-modal-content ig-modal-large">
+        <div class="ig-modal-header">
+            <h3>Comments</h3>
+            <button onclick="closeModal('commentsModal')" class="ig-modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="commentsContainer" class="ig-comments-container">
+            <!-- Comments will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div id="modalBackdrop" class="ig-modal-backdrop" onclick="closeAllModals()"></div>
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
-// Double tap to like
-function handleDoubleTap(element) {
-    const postCard = element.closest('.post-card');
-    const likeForm = postCard.querySelector('.like-form');
-    const likeBtn = postCard.querySelector('.like-btn');
-    const likeAnimation = postCard.querySelector('.like-animation');
-    
-    // Show animation
-    likeAnimation.classList.add('active');
-    setTimeout(() => {
-        likeAnimation.classList.remove('active');
-    }, 1000);
-    
-    // Like if not already liked
-    if (!likeBtn.classList.contains('liked')) {
-        likeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    // Double tap to like
+    // Double tap to like
+    function handleDoubleTap(element) {
+        const postCard = element.closest('.ig-post'); // Changed from .post-card
+        const likeForm = postCard.querySelector('.like-form');
+        // Note: The button is now inside the form with class .ig-action-btn
+        const likeBtn = likeForm.querySelector('button[type="submit"]');
+        const likeAnimation = postCard.querySelector('.ig-like-animation'); // New class name
+
+        // Show animation
+        likeAnimation.classList.add('active');
+        setTimeout(() => {
+            likeAnimation.classList.remove('active');
+        }, 1000);
+
+        // Like if not already liked
+        if (!likeBtn.classList.contains('liked')) {
+            likeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        }
     }
-}
 
-// Video play/pause
-function toggleVideoPlay(video) {
-    if (video.paused) {
-        video.play();
-    } else {
-        video.pause();
-    }
-}
-
-// Toggle mute
-function toggleMute(event) {
-    event.stopPropagation();
-    const video = event.target.closest('.post-media').querySelector('video');
-    const icon = event.target.closest('.mute-btn').querySelector('i');
-    
-    video.muted = !video.muted;
-    icon.className = video.muted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
-}
-
-// Like form handling
-document.querySelectorAll('.like-form').forEach(form => {
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const btn = this.querySelector('.like-btn');
-        const icon = btn.querySelector('i');
-        const postCard = this.closest('.post-card');
-        const likesCount = postCard.querySelector('.likes-count');
-        
-        fetch(this.action, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
-            },
-            body: new FormData(this)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.liked) {
-                btn.classList.add('liked');
-                icon.classList.remove('far');
-                icon.classList.add('fas');
-            } else {
-                btn.classList.remove('liked');
-                icon.classList.remove('fas');
-                icon.classList.add('far');
-            }
-            
-            // Update likes count
-            const count = data.likes_count || 0;
-            likesCount.textContent = `${count} like${count !== 1 ? 's' : ''}`;
-        });
-    });
-});
-
-// Bookmark button
-document.querySelectorAll('.bookmark-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        const icon = this.querySelector('i');
-        icon.classList.toggle('far');
-        icon.classList.toggle('fas');
-    });
-});
-
-// Copy link
-function copyPostLink(postId) {
-    const url = `${window.location.origin}/post/${postId}/`;
-    navigator.clipboard.writeText(url).then(() => {
-        alert('Link copied to clipboard!');
-    }).catch(err => {
-        console.error('Failed to copy link:', err);
-    });
-}
-
-// Auto-play videos when in viewport
-const observerOptions = {
-    threshold: 0.5
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        const video = entry.target;
-        if (entry.isIntersecting) {
+    // Video play/pause
+    function toggleVideoPlay(video) {
+        if (video.paused) {
             video.play();
         } else {
             video.pause();
         }
-    });
-}, observerOptions);
+    }
 
-document.querySelectorAll('.post-media video').forEach(video => {
-    observer.observe(video);
-});
+    // Toggle mute
+    function toggleMute(event) {
+        event.stopPropagation();
+        const video = event.target.closest('.post-media').querySelector('video');
+        const icon = event.target.closest('.mute-btn').querySelector('i');
+
+        video.muted = !video.muted;
+        icon.className = video.muted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+    }
+
+    // Like form handling
+    document.querySelectorAll('.like-form').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const btn = this.querySelector('.ig-action-btn');
+            const icon = btn.querySelector('i');
+            const postCard = this.closest('.ig-post');
+            const likesCount = postCard.querySelector('.ig-likes-count');
+
+            fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+                body: new FormData(this)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.liked) {
+                        btn.classList.add('liked');
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                    } else {
+                        btn.classList.remove('liked');
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                    }
+
+                    // Update likes count
+                    const count = data.likes_count || 0;
+                    likesCount.textContent = `${count} like${count !== 1 ? 's' : ''}`;
+                });
+        });
+    });
+
+    // Bookmark button with backend persistence
+    document.querySelectorAll('.bookmark-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const postId = this.getAttribute('data-post-id');
+            const icon = this.querySelector('i');
+
+            fetch(`/bookmark/${postId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                },
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.bookmarked) {
+                        this.classList.add('bookmarked');
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                    } else {
+                        this.classList.remove('bookmarked');
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                    }
+                })
+                .catch(err => console.error('Bookmark error:', err));
+        });
+    });
+
+    // Comment button - focus input
+    function focusCommentInput(button) {
+        const post = button.closest('.ig-post');
+        const commentInput = post.querySelector('.ig-comment-input');
+        if (commentInput) {
+            commentInput.focus();
+        }
+    }
+
+    // Share button - copy link
+    function sharePost(postId) {
+        const url = `${window.location.origin}/post/${postId}/`;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('Link copied to clipboard!');
+        }).catch(err => {
+            console.error('Failed to copy link:', err);
+        });
+    }
+
+    // Options button - show modal
+    let currentPostId = null;
+    document.querySelectorAll('.ig-options-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            currentPostId = this.getAttribute('data-post-id');
+            openModal('postOptionsModal');
+        });
+    });
+
+    // Emoji picker toggle - show modal
+    let currentEmojiInput = null;
+    function toggleEmojiPicker(button) {
+        const form = button.closest('.ig-comment-form');
+        currentEmojiInput = form.querySelector('.ig-comment-input');
+
+        // Populate emoji grid if not already done
+        const emojiGrid = document.getElementById('emojiGrid');
+        if (emojiGrid.children.length === 0) {
+            const emojis = ['😀', '😂', '😍', '🥰', '😎', '🤔', '😭', '😡', '👍', '👎', '❤️', '🔥', '💯', '✨', '🎉', '🙏', '👏', '💪', '🤝', '🙌', '😊', '😢', '😅', '🤣', '😇', '🥺', '😱', '🤗', '😴', '🤩', '😋', '😜'];
+            emojis.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.className = 'ig-emoji-btn-picker';
+                btn.textContent = emoji;
+                btn.type = 'button';
+                btn.onclick = () => insertEmoji(emoji);
+                emojiGrid.appendChild(btn);
+            });
+        }
+
+        openModal('emojiModal');
+    }
+
+    function insertEmoji(emoji) {
+        if (currentEmojiInput) {
+            currentEmojiInput.value += emoji;
+            currentEmojiInput.focus();
+        }
+        closeModal('emojiModal');
+    }
+
+    // View all comments
+    function viewAllComments(postId) {
+        // Find the post element
+        const posts = document.querySelectorAll('.ig-post');
+        let targetPost = null;
+        posts.forEach(post => {
+            const likeForm = post.querySelector('.like-form');
+            if (likeForm && likeForm.action.includes(`/like/${postId}/`)) {
+                targetPost = post;
+            }
+        });
+
+        if (!targetPost) return;
+
+        // Get all comments from the post
+        const comments = targetPost.querySelectorAll('.ig-comment');
+        const commentsContainer = document.getElementById('commentsContainer');
+
+        // Clear previous comments
+        commentsContainer.innerHTML = '';
+
+        // Add all comments to modal
+        if (comments.length > 0) {
+            comments.forEach(comment => {
+                const commentClone = comment.cloneNode(true);
+                commentsContainer.appendChild(commentClone);
+            });
+        } else {
+            commentsContainer.innerHTML = '<p class="text-muted text-center py-4">No comments yet.</p>';
+        }
+
+        openModal('commentsModal');
+    }
+
+    // Modal functions
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+        document.getElementById('modalBackdrop').classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+        document.getElementById('modalBackdrop').classList.remove('active');
+    }
+
+    function closeAllModals() {
+        document.querySelectorAll('.ig-modal').forEach(modal => {
+            modal.classList.remove('active');
+        });
+        document.getElementById('modalBackdrop').classList.remove('active');
+    }
+
+    // Modal option functions
+    function reportPost() {
+        alert('Post reported. Thank you for keeping our community safe.');
+        closeModal('postOptionsModal');
+    }
+
+    function unfollowUser() {
+        alert('User unfollowed');
+        closeModal('postOptionsModal');
+    }
+
+    function copyPostLink() {
+        if (currentPostId) {
+            const url = `${window.location.origin}/post/${currentPostId}/`;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Link copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy link:', err);
+            });
+        }
+        closeModal('postOptionsModal');
+    }
+
+
+
+    // Auto-play videos when in viewport
+    const observerOptions = {
+        threshold: 0.5
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const video = entry.target;
+            if (entry.isIntersecting) {
+                video.play();
+            } else {
+                video.pause();
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.ig-media video').forEach(video => {
+        observer.observe(video);
+    });
 </script>
 {% endblock %}

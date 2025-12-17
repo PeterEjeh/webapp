@@ -1,62 +1,626 @@
+/* ==========================================================================
+   Global Variables & Reset
+   ========================================================================== */
+:root {
+    /* Instagram Light Mode Palette */
+    --ig-primary-bg: #ffffff;
+    --ig-secondary-bg: #fafafa;
+    --ig-elevated-separator: #dbdbdb;
+    --ig-primary-text: #000000;
+    --ig-secondary-text: #737373;
+    --ig-link: #0095f6;
+    --ig-link-hover: #1877f2;
+    --ig-stroke: #dbdbdb;
+    --ig-banner-background: #ffffff;
+    --ig-elevated-background: #ffffff;
+    --ig-primary-button: #0095f6;
+    --ig-secondary-button: #efefef;
+    --ig-error-or-destructive: #ed4956;
+
+    /* Layout Dimensions */
+    --sidebar-width: 245px;
+    --sidebar-width-narrow: 72px;
+    --feed-width: 470px;
+    /* Reduced from 630px for classic look */
+    --content-max-width: 935px;
+}
+
+[data-bs-theme="dark"] {
+    /* Instagram Dark Mode Palette - Reference Match */
+    --ig-primary-bg: #000000;
+    --ig-secondary-bg: #000000;
+    --ig-elevated-separator: #262626;
+    --ig-primary-text: #f5f5f5;
+    --ig-secondary-text: #a8a8a8;
+    --ig-link: #e0f1ff;
+    --ig-link-hover: #ffffff;
+    --ig-stroke: #262626;
+    --ig-banner-background: #000000;
+    --ig-elevated-background: #121212;
+    /* Slightly lighter for dropdowns etc */
+    --ig-primary-button: #0095f6;
+    --ig-secondary-button: #363636;
+    --ig-error-or-destructive: #ed4956;
+}
+
 body {
-    background-color: #fafafa;
-    font-family: 'Arial', sans-serif;
+    background-color: var(--ig-primary-bg);
+    color: var(--ig-primary-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    overflow-y: scroll;
+    /* Always show scrollbar to prevent layout shift */
 }
 
-/* Navbar Styling */
-.navbar {
-    background-color: white;
-    border-bottom: 1px solid #dbdbdb;
+/* Reset Links */
+a {
+    text-decoration: none;
+    color: var(--ig-primary-text);
+    transition: opacity 0.2s;
 }
 
-.navbar-brand {
-    font-size: 1.5rem;
-    font-weight: bold;
+a:hover {
+    color: var(--ig-primary-text);
 }
 
-/* Profile Pictures */
-.profile-pic {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
+/* Base Layout Wrapper */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
 }
 
-/* Feed Styling */
-.feed-container {
-    max-width: 600px;
-    margin: auto;
+/* Desktop: Flex Row */
+@media (min-width: 768px) {
+    .app-wrapper {
+        flex-direction: row;
+    }
 }
 
-/* Post Styling */
-.post {
-    background-color: white;
-    border: 1px solid #dbdbdb;
-    margin-bottom: 20px;
-    border-radius: 5px;
+/* ==========================================================================
+   Navigation (Sidebar & Mobile Bottom)
+   ========================================================================== */
+
+/* Left Sidebar (Desktop) */
+.sidebar {
+    display: none;
+    /* Hidden on mobile */
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width-narrow);
+    /* Narrow by default (tablet) */
+    background-color: var(--ig-primary-bg);
+    border-right: 1px solid var(--ig-stroke);
+    padding: 8px 12px 20px 12px;
+    z-index: 1010;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: width 0.2s;
 }
 
-.post img {
-    width: 100%;
-    border-bottom: 1px solid #dbdbdb;
+/* Expand sidebar on large screens */
+@media (min-width: 1264px) {
+    .sidebar {
+        width: var(--sidebar-width);
+    }
 }
 
-.post .post-header {
+@media (min-width: 768px) {
+    .sidebar {
+        display: flex;
+    }
+}
+
+/* Content Area offset */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    margin-left: 0;
+    /* Mobile default */
+    padding-bottom: 50px;
+    /* Space for bottom nav */
+}
+
+@media (min-width: 768px) {
+    .main-content {
+        margin-left: var(--sidebar-width-narrow);
+        padding-bottom: 0;
+    }
+}
+
+@media (min-width: 1264px) {
+    .main-content {
+        margin-left: var(--sidebar-width);
+    }
+}
+
+/* Mobile Top Bar */
+.mobile-top-bar {
+    display: flex;
+    /* Flex by default */
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--ig-stroke);
+    background-color: var(--ig-primary-bg);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+@media (min-width: 768px) {
+    .mobile-top-bar {
+        display: none !important;
+    }
+}
+
+/* Mobile Bottom Navigation */
+.mobile-bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 48px;
+    background-color: var(--ig-primary-bg);
+    border-top: 1px solid var(--ig-stroke);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1010;
+}
+
+@media (min-width: 768px) {
+    .mobile-bottom-nav {
+        display: none !important;
+    }
+}
+
+/* Nav Items */
+.nav-item {
     display: flex;
     align-items: center;
-    padding: 10px;
+    padding: 12px;
+    margin: 4px 0;
+    border-radius: 8px;
+    color: var(--ig-primary-text);
+    transition: background-color 0.1s;
 }
 
-.post .post-header img {
-    margin-right: 10px;
+.nav-item:hover {
+    background-color: var(--ig-secondary-bg);
 }
 
-.post .post-footer {
-    padding: 10px;
-}
-
-.post .post-icons i {
+.nav-icon {
     font-size: 24px;
-    margin-right: 10px;
+    width: 24px;
+    height: 24px;
+    margin-right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-label {
+    display: none;
+    /* Hidden on narrow sidebar */
+    margin-left: 16px;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+@media (min-width: 1264px) {
+    .nav-label {
+        display: block;
+    }
+}
+
+/* Logo */
+.sidebar-logo {
+    padding: 24px 12px 16px 12px;
+    margin-bottom: 8px;
+    display: none;
+    /* Hidden on narrow sidebar */
+}
+
+.sidebar-logo-icon {
+    display: block;
+    /* Show icon on narrow sidebar */
+    padding: 24px 12px 16px 12px;
+    margin-bottom: 8px;
+    font-size: 24px;
+}
+
+@media (min-width: 1264px) {
+    .sidebar-logo {
+        display: block;
+    }
+
+    .sidebar-logo-icon {
+        display: none;
+    }
+}
+
+/* Profile Pic in Nav */
+.nav-profile-pic {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    /* No border for cleaner look */
+}
+
+/* ==========================================================================
+   Authentication Pages (Login, Register, Reset Password)
+   ========================================================================== */
+
+.ig-auth-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ig-secondary-bg);
+    /* Often slightly off-white in light mode */
+    padding: 20px;
+}
+
+.ig-auth-card {
+    background-color: var(--ig-primary-bg);
+    /* White */
+    border: 1px solid var(--ig-elevated-separator);
+    border-radius: 1px;
+    /* Instagram is very boxy on web, sometimes 3px */
+    width: 350px;
+    max-width: 100%;
+    padding: 40px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+[data-bs-theme="dark"] .ig-auth-card {
+    border: 1px solid #262626;
+    background-color: #000000;
+}
+
+.ig-auth-logo {
+    font-family: 'Billabong', cursive;
+    font-size: 3rem;
+    margin-bottom: 30px;
+    color: var(--ig-primary-text);
+    text-decoration: none;
+}
+
+.ig-auth-logo:hover {
+    color: var(--ig-primary-text);
+}
+
+.ig-auth-header {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ig-secondary-text);
+    text-align: center;
+    margin-bottom: 20px;
+    line-height: 20px;
+}
+
+.ig-auth-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ig-auth-input-group {
+    position: relative;
+    width: 100%;
+}
+
+.ig-auth-input {
+    width: 100%;
+    background: var(--ig-secondary-bg);
+    /* #fafafa in light */
+    border: 1px solid var(--ig-elevated-separator);
+    border-radius: 3px;
+    padding: 9px 8px 7px;
+    font-size: 14px;
+    /* Instagram standard */
+    color: var(--ig-primary-text);
+    outline: none;
+}
+
+[data-bs-theme="dark"] .ig-auth-input {
+    background: #121212;
+    border: 1px solid #363636;
+}
+
+.ig-auth-input:focus {
+    border: 1px solid var(--ig-secondary-text);
+}
+
+.ig-auth-btn {
+    background-color: var(--ig-primary-button);
+    border: none;
+    border-radius: 8px;
+    /* Slightly rounded unlike inputs */
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 7px 16px;
     cursor: pointer;
+    margin-top: 10px;
+    width: 100%;
+}
+
+.ig-auth-btn:hover {
+    background-color: var(--ig-link-hover);
+}
+
+.ig-auth-separator {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: 20px 0;
+}
+
+.ig-auth-separator-line {
+    flex: 1;
+    height: 1px;
+    background-color: var(--ig-elevated-separator);
+}
+
+.ig-auth-separator-text {
+    margin: 0 15px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ig-secondary-text);
+    text-transform: uppercase;
+}
+
+.ig-auth-switch {
+    background-color: var(--ig-primary-bg);
+    border: 1px solid var(--ig-elevated-separator);
+    width: 350px;
+    max-width: 100%;
+    padding: 20px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--ig-primary-text);
+}
+
+.ig-auth-switch a {
+    color: var(--ig-link);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Icon for Lock on Reset Page */
+.ig-auth-icon-circle {
+    width: 90px;
+    height: 90px;
+    border: 2px solid var(--ig-primary-text);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+
+/* ==========================================================================
+   Settings / Edit Profile
+   ========================================================================== */
+
+.ig-settings-container {
+    padding: 30px 20px 0;
+    /* Top padding to account for navbar */
+    max-width: 935px;
+    margin: 0 auto;
+    width: 100%;
+    min-height: 80vh;
+}
+
+.ig-settings-wrapper {
+    background-color: var(--ig-primary-bg);
+    border: 1px solid var(--ig-elevated-separator);
+    border-radius: 3px;
+    display: flex;
+    min-height: 600px;
+    /* Force some height */
+    overflow: hidden;
+}
+
+[data-bs-theme="dark"] .ig-settings-wrapper {
+    background-color: #000000;
+    border: 1px solid #262626;
+}
+
+/* Sidebar */
+.ig-settings-sidebar {
+    width: 236px;
+    border-right: 1px solid var(--ig-elevated-separator);
+    flex-shrink: 0;
+    display: none;
+    /* Hide on mobile by default */
+}
+
+@media (min-width: 736px) {
+    .ig-settings-sidebar {
+        display: block;
+    }
+}
+
+.ig-settings-sidebar a {
+    display: block;
+    padding: 16px 16px 16px 30px;
+    font-size: 16px;
+    color: var(--ig-primary-text);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+}
+
+.ig-settings-sidebar a:hover {
+    background-color: var(--ig-secondary-bg);
+    border-left: 2px solid var(--ig-elevated-separator);
+}
+
+.ig-settings-sidebar a.active {
+    font-weight: 600;
+    border-left: 2px solid var(--ig-primary-text);
+}
+
+[data-bs-theme="dark"] .ig-settings-sidebar a:hover {
+    background-color: #121212;
+}
+
+/* Content Area */
+.ig-settings-content {
+    flex: 1;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Center form specifically */
+}
+
+/* Form Layout */
+.ig-edit-form {
+    width: 100%;
+    max-width: 600px;
+}
+
+/* User Info Header (Pic + Username) */
+.ig-edit-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 32px;
+    margin-left: -50px;
+    /* visual offset to align with input labels roughly */
+}
+
+.ig-edit-pic-wrapper {
+    margin-right: 32px;
+    width: 120px;
+    /* Approx label width */
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ig-edit-pic {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+}
+
+.ig-edit-user-info h2 {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ig-primary-text);
+    line-height: 24px;
+    margin: 0;
+}
+
+.ig-edit-change-photo {
+    font-size: 14px;
+    color: var(--ig-link);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    background: none;
+    padding: 0;
+}
+
+/* Form Row (Label | Input) */
+.ig-form-row {
+    display: flex;
+    margin-bottom: 16px;
+    align-items: start;
+}
+
+.ig-form-label {
+    width: 120px;
+    /* Fixed width sidebar labels */
+    padding-right: 32px;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ig-primary-text);
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.ig-form-field {
+    flex: 1;
+    max-width: 355px;
+    /* Instagram width cap */
+}
+
+.ig-form-field input,
+.ig-form-field textarea {
+    width: 100%;
+    padding: 4px 12px;
+    border: 1px solid var(--ig-elevated-separator);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ig-primary-text);
+    font-size: 16px;
+    line-height: 30px;
+    /* Height control */
+}
+
+.ig-form-field textarea {
+    resize: vertical;
+    min-height: 60px;
+    line-height: 1.4;
+    padding: 8px 12px;
+}
+
+.ig-form-info {
+    font-size: 12px;
+    color: var(--ig-secondary-text);
+    margin-top: 10px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 735px) {
+    .ig-settings-wrapper {
+        border: none;
+        background: transparent;
+    }
+
+    .ig-settings-content {
+        padding: 0;
+    }
+
+    .ig-form-row {
+        flex-direction: column;
+    }
+
+    .ig-form-label {
+        text-align: left;
+        width: 100%;
+        padding-right: 0;
+        margin-bottom: 8px;
+    }
+
+    .ig-form-field {
+        max-width: 100%;
+    }
+
+    .ig-edit-header {
+        margin-left: 0;
+    }
+
+    .ig-edit-pic-wrapper {
+        justify-content: flex-start;
+        width: auto;
+        margin-right: 15px;
+    }
 }
