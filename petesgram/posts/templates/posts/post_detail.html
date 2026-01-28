@@ -60,8 +60,7 @@
                 <!-- Caption & Timestamp -->
                 {% if post.caption %}
                 <div class="ig-caption">
-                    <a href="{% url 'profile' post.user.username %}" class="ig-caption-user">{{ post.user.username
-                        }}</a>
+                    <a href="{% url 'profile' post.user.username %}" class="ig-caption-user">{{ post.user.username }}</a>
                     {{ post.caption }}
                 </div>
                 {% endif %}

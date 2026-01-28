@@ -88,8 +88,7 @@
 
                 {% if post.caption %}
                 <div class="ig-caption">
-                    <a href="{% url 'profile' post.user.username %}" class="ig-caption-user">{{ post.user.username
-                        }}</a>
+                    <a href="{% url 'profile' post.user.username %}" class="ig-caption-user">{{ post.user.username }}</a>
                     {{ post.caption }}
                 </div>
                 {% endif %}
@@ -97,8 +96,7 @@
                 <!-- Show recent comments -->
                 {% for comment in post.comments.all|slice:":2" %}
                 <div class="ig-comment">
-                    <a href="{% url 'profile' comment.user.username %}" class="ig-comment-user">{{ comment.user.username
-                        }}</a>
+                    <a href="{% url 'profile' comment.user.username %}" class="ig-comment-user">{{ comment.user.username }}</a>
                     <span class="ig-comment-text">{{ comment.text }}</span>
                 </div>
                 {% endfor %}
